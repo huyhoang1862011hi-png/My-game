@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supermarket Cleaner</title>
+<style>
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
+header{padding:18px;background:#172b43;font-size:25px;font-weight:bold}
+.stats{display:flex;justify-content:space-around;padding:15px}
+.stat{background:#243951;padding:12px;border-radius:12px}
+canvas{width:96%;max-width:900px;border-radius:15px;background:#a5c9df}
+button{padding:13px;margin:5px;border:0;border-radius:10px;background:#13b978;color:white;font-weight:bold;font-size:15px}
+.gifts button{background:#513d83}
+</style>
+</head>
+<body>
+<header>👑 SUPERMARKET CLEANER</header>
+<div class="stats">
+<div class="stat">RÁC CÒN<br><b id="dirt">100</b></div>
+<div class="stat">ĐÃ DỌN<br><b id="clean">0</b></div>
+<div class="stat">THỜI GIAN<br><b id="time">60</b></div>
+</div>
+<canvas id="game" width="800" height="430"></canvas>
+<div>
+<button onclick="start()">▶ BẮT ĐẦU</button>
+<button onclick="reset()">↻ CHƠI LẠI</button>
+</div>
+<h3>🎁 THỬ QUÀ</h3>
+<div class="gifts">
+<button onclick="gift(10)">🌹 Hoa +10</button>
+<button onclick="gift(20)">❤️ Tim +20</button>
+<button onclick="gift(40)">🎁 Quà +40</button>
+</div>
+<p id="message">Chào mừng đến với trò chơi!</p>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let dirt=[],clean=0,time=60,running=false,robot={x:400,y:330},timer;
+function spawn(n){
+for(let i=0;i<n;i++)dirt.push({x:40+Math.random()*720,y:210+Math.random()*200});
+}
+function draw(){
+ctx.fillStyle="#9acbe4";ctx.fillRect(0,0,800,430);
+ctx.fillStyle="#826344";ctx.fillRect(0,190,800,240);
+ctx.fillStyle="#315c45";
+for(let i=0;i<8;i++)ctx.fillRect(i*105+15,70,75,120);
+dirt.forEach(d=>{
+ctx.fillStyle="#eee0bc";ctx.beginPath();ctx.arc(d.x,d.y,5,0,Math.PI*2);ctx.fill();
+});
+ctx.fillStyle="#243c57";ctx.beginPath();ctx.roundRect(robot.x-42,robot.y-18,84,38,15);ctx.fill();
+ctx.fillStyle="#dcecf2";ctx.beginPath();ctx.roundRect(robot.x-34,robot.y-25,68,30,12);ctx.fill();
+ctx.fillStyle="#f5ce4b";ctx.beginPath();ctx.arc(robot.x,robot.y-15,6,0,7);ctx.fill();
+}
+function update(){
+document.getElementById("dirt").textContent=dirt.length;
+document.getElementById("clean").textContent=clean;
+document.getElementById("time").textContent=time;
+draw();
+}
+function start(){
+if(running)return;
+if(time<=0)return;
+running=true;
+timer=setInterval(()=>{
+time--;
+robot.x+=Math.random()*30-15;
+robot.y+=Math.random()*20-10;
+robot.x=Math.max(45,Math.min(755,robot.x));
+robot.y=Math.max(225,Math.min(410,robot.y));
+for(let i=dirt.length-1;i>=0;i--){
+if(Math.hypot(dirt[i].x-robot.x,dirt[i].y-robot.y)<42){
+dirt.splice(i,1);clean++;}}
+update();
+if(time<=0||dirt.length===0){
+clearInterval(timer);running=false;
+document.getElementById("message").textContent="🎉 Kết thúc! Điểm: "+clean;
+}
+},1000);
+}
+function gift(n){
+  let amount=Math.min(n,dirt.length);
+dirt.splice(0,amount);clean+=amount;
+document.getElementById("message").textContent="🎁 Đã dọn "+amount+" rác!";
+update();
+}
+function reset(){
+clearInterval(timer);running=false;time=60;clean=0;dirt=[];spawn(100);
+document.getElementById("message").textContent="Màn chơi mới!";
+update();
+}
+canvas.onclick=e=>{
+let r=canvas.getBoundingClientRect();
+robot.x=(e.clientX-r.left)*800/r.width;
+robot.y=(e.clientY-r.top)*430/r.height;
+draw();
+};
+reset();
+</script>
+</body>
+</html>
